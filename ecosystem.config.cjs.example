@@ -1,0 +1,26 @@
+// Copy this file to `ecosystem.config.cjs` before running pm2:
+//   copy ecosystem.config.cjs.example ecosystem.config.cjs   (Windows)
+//   cp ecosystem.config.cjs.example ecosystem.config.cjs     (macOS/Linux)
+//
+// `ecosystem.config.cjs` itself is gitignored so local ports, hosts, and paths stay
+// out of the repository. The defaults below serve Vite on http://localhost:5173;
+// put `--host --port 5173` (or any port you prefer) in `args` to expose it on the
+// network, e.g. args: '--host --port 2710'.
+module.exports = {
+  apps: [
+    {
+      name: 'ascii-studio',
+      cwd: __dirname,
+      script: 'node_modules/vite/bin/vite.js',
+      interpreter: 'node',
+      args: '',
+      autorestart: true,
+      watch: false,
+      max_restarts: 10,
+      restart_delay: 2000,
+      kill_timeout: 5000,
+      time: true,
+      env: { NODE_ENV: 'development' },
+    },
+  ],
+}
