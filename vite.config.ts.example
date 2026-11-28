@@ -3,6 +3,10 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
+  // '/' serves the app at the domain root. Behind a reverse proxy that mounts it under a
+  // prefix, set the sub-path with a trailing slash (e.g. '/ascii/'): Vite rewrites every
+  // asset and module URL from this value and matches the prefix strictly.
+  base: '/',
   server: { host: '127.0.0.1', strictPort: true },
   preview: { host: '127.0.0.1', strictPort: true },
   test: { environment: 'node', include: ['src/**/*.test.ts'], passWithNoTests: true },

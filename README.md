@@ -47,8 +47,9 @@ API, no telemetry, and no persistence beyond the current tab.
    npm run dev
    ```
 
-   Open **http://localhost:5173** — Vite's default port. The example config sets
-   `strictPort`, so an explicit `--port` fails loudly instead of drifting to another port.
+   Open **http://localhost:5173/ascii/** — Vite's default port, with the app served under the
+   `/ascii/` base path. The example config sets `strictPort`, so an explicit `--port` fails
+   loudly instead of drifting to another port.
 
 ### LAN / phone access
 
@@ -60,22 +61,25 @@ address:
 npm run dev -- --host --port 2710
 ```
 
-Then open `http://<your-ip>:2710` on the phone; with `--host` and the default port the URL
-would be `http://<your-ip>:5173`. Find your address with `ipconfig` (IPv4 of the active
-adapter). Windows needs an inbound firewall rule for the port you chose, on the active network
-profile — Windows Defender Firewall usually asks the first time, otherwise add a rule under
-*Advanced settings → Inbound Rules*.
+Then open `http://<your-ip>:2710/ascii/` on the phone; with `--host` and the default port the
+URL would be `http://<your-ip>:5173/ascii/`. Find your address with `ipconfig` (IPv4 of the
+active adapter). Windows needs an inbound firewall rule for the port you chose, on the active
+network profile — Windows Defender Firewall usually asks the first time, otherwise add a rule
+under *Advanced settings → Inbound Rules*.
 
 ## Scripts
 
 | Script | What it does |
 | --- | --- |
-| `npm run dev` | Start the Vite dev server at http://localhost:5173 |
+| `npm run dev` | Start the Vite dev server at http://localhost:5173/ascii/ |
 | `npm run typecheck` | Type-check with `tsc --noEmit` |
 | `npm run test` | Run the Vitest suite once (`vitest run`) |
 | `npm run build` | Type-check, then build the production bundle into `dist/` |
-| `npm run preview` | Serve the production build at http://localhost:4173 |
+| `npm run preview` | Serve the production build at http://localhost:2714/ascii/ (runs beside the dev server) |
 | `npm run test:e2e` | Run the Playwright end-to-end suite (its own server on port 2712) |
+
+`npm run preview` serves `dist/` under the same `/ascii/` base on port 2714, so it can run
+alongside the dev server (5173 with the example config, 2710 on this machine).
 
 `npm run dev` and `npm run build` have `predev`/`prebuild` hooks that run
 `scripts/preflight.mjs`, which fails with a copy-the-example reminder when `vite.config.ts` is
@@ -115,9 +119,14 @@ copy ecosystem.config.cjs.example ecosystem.config.cjs
 pm2 start ecosystem.config.cjs
 ```
 
-Then open the URL Vite prints — **http://localhost:5173** with the example defaults. To bind
-another port or expose the server on the LAN, put the flags in `args`, e.g.
+Then open the URL Vite prints — **http://localhost:5173/ascii/** with the example defaults. To
+bind another port or expose the server on the LAN, put the flags in `args`, e.g.
 `args: '--host --port 2710'`.
+
+On this machine `ecosystem.config.cjs` leaves `args` empty and the local `vite.config.ts` pins
+the port and base instead, so the supervised server answers at
+**http://localhost:2710/ascii/**. A reverse proxy on port 80 forwards `/ascii/` to it, so the
+app is also reachable at **http://localhost/ascii/**.
 
 `ecosystem.config.cjs` is gitignored on purpose: local ports, hosts, and paths stay out of the
 repository. Only `ecosystem.config.cjs.example` is committed.
@@ -243,7 +252,7 @@ and is the only place pixel work belongs.
 
 Automated checks cover the pure engine only; browser behavior must be verified by hand:
 
-- [ ] `npm run dev`, open http://localhost:5173 — the upload page renders.
+- [ ] `npm run dev`, open http://localhost:5173/ascii/ — the upload page renders.
 - [ ] Upload any PNG or JPEG (click and drag/drop both paths) — the editor opens and shows the
       file name and dimensions.
 - [ ] Move **Columns**, **Font size**, **Brightness**, **Contrast**, **Gamma**, and

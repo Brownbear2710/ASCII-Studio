@@ -12,7 +12,9 @@ gamma, saturation, font size, column count, character set, invert, glyph colors)
 the result live, and exports a PNG. Everything runs in the browser: images are decoded and
 processed through `<canvas>` / `ImageData` and never leave the machine. There is no backend,
 no network API, no telemetry, and no persistence beyond the current tab. The dev server uses
-Vite's default port (5173) unless the local, gitignored `vite.config.ts` overrides it.
+Vite's default port (5173) unless the local, gitignored `vite.config.ts` overrides it; that
+local copy also sets `base: '/ascii/'`, so the app is served under that prefix, not at the
+origin root.
 
 ## 2. Commands
 
@@ -21,11 +23,11 @@ Run from the repository root.
 | Command | Purpose |
 | --- | --- |
 | `npm install` | Install dependencies |
-| `npm run dev` | Start the dev server at http://localhost:5173 |
+| `npm run dev` | Start the dev server at http://localhost:5173/ascii/ |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run test` | `vitest run` (one-shot, no watch) |
 | `npm run build` | `tsc --noEmit && vite build` |
-| `npm run preview` | Serve the production build at http://localhost:4173 |
+| `npm run preview` | Serve the production build at http://localhost:2714/ascii/ (runs beside the dev server) |
 | `npm run test:e2e` | Playwright end-to-end suite (owns port 2712, boots its own Vite server) |
 
 UI-affecting changes must also pass `npm run test:e2e`; `npx playwright install chromium` is
@@ -45,6 +47,12 @@ the only pm2 entry point:
 - `pm2 logs ascii-studio` — stream its output
 - `pm2 restart ascii-studio` — restart the supervised process
 - `pm2 stop ascii-studio` — stop it; `pm2 delete ascii-studio` removes it from the list
+
+On this machine the local `vite.config.ts` pins `server.port` to **2710** and `base` to
+`/ascii/`, so the supervised server listens at http://localhost:2710/ascii/ (the bare
+`http://localhost:2710/` redirects there). The port-80 reverse proxy in the sibling
+`home-dashboard` repository forwards `/ascii/` unchanged, so the app is reachable at
+http://localhost/ascii/.
 
 **Definition of done:** a change is only complete when all three pass:
 
